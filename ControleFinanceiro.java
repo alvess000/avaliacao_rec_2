@@ -1,5 +1,5 @@
 
-jimport java.util.Scanner;
+import java.util.Scanner;
 
 public class ControleFinanceiro {
     public static void main(String[] args) {
@@ -38,11 +38,14 @@ public class ControleFinanceiro {
                     System.out.print("Valor da receita: R$ ");
                     double valorReceita = scanner.nextDouble();
                     scanner.nextLine(); // Limpa o ENTER do teclado
-
-                    // Arrume 1: Verifique se 'valorReceita' é menor ou igual a zero.
-                        // Se for, mostre uma mensagem de erro.
-                        // Senão, some 'valorReceita' nas variáveis 'saldo' e 'totalReceitas' e avise que deu certo.
-
+                     
+                    if (valorReceita <= 0) {
+                        System.out.println("Erro. o valor deve ser maior que zero");
+                    } else {
+                        saldo += valorReceita;
+                        totalReceitas += valorReceita;
+                        System.out.println("sucesso!"); 
+                    }
                     break;
 
                 case 2:
@@ -53,13 +56,16 @@ public class ControleFinanceiro {
                     double valorDespesa = scanner.nextDouble();
                     scanner.nextLine(); // Limpa o ENTER do teclado
 
-                    // Arrume 2: Faça duas validações antes de pagar:
-                        // 1) Se 'valorDespesa' <= 0, avise que o valor é inválido.
-                        // 2) Se 'valorDespesa' > 'saldo', avise que o saldo é insuficiente.
-                        // Senão (se estiver tudo certo):
-                        // - Subtraia 'valorDespesa' do 'saldo'
-                        // - Some 'valorDespesa' em 'totalDespesas'
-                        // - Adicione na lista: historicoDespesas = historicoDespesas + " - " + nomeDespesa + ": R$ " + valorDespesa + "\n";
+                    if (valorDespesa <= 0) {
+                        System.out.println("Erro! valor de despesa inválida");
+                    } else if (valorDespesa > saldo) {
+                        System.out.println("Erro! saldo insuficiente");
+                    } else { 
+                        saldo -= valorDespesa;
+                        totalDespesas += valorDespesa; 
+                        historicoDespesas = historicoDespesas + " - " + nomeDespesa + ": R$ " + valorDespesa + "\n";
+                        System.out.println("Despesa paga com sucesso! Saldo atual: R$ " + saldo);
+                    }
 
                     break;
 
@@ -71,9 +77,12 @@ public class ControleFinanceiro {
                     double valorMeta = scanner.nextDouble();
                     scanner.nextLine(); // Limpa o ENTER do teclado
 
-                    // Arrume 3: Se 'valorMeta' <= 0, mostre erro.
-                        // Senão, guarde 'valorMeta' na variável 'objetivoMeta' e mostre mensagem de sucesso.
-
+                    if (valorMeta <= 0) {
+                        System.out.println("Erro! o valor deve ser maior do que 0 ");
+                    } else {
+                        objetivoMeta = valorMeta;
+                        System.out.println("Meta '" + nomeMeta + "' configurada com sucesso");
+                    }
                     break;
 
                 case 4:
@@ -84,31 +93,84 @@ public class ControleFinanceiro {
                         double valorGuardar = scanner.nextDouble();
                         scanner.nextLine(); // Limpa o ENTER do teclado
 
-                        // Arrume 4: Valide se 'valorGuardar' <= 0 (erro) ou se 'valorGuardar' > 'saldo' (saldo insuficiente).
-                            // Senão:
-                            // - Subtraia 'valorGuardar' do 'saldo'
-                            // - Some 'valorGuardar' em 'guardadoMeta'
-                            // - Verifique se 'guardadoMeta' >= 'objetivoMeta' para dar os parabéns ao usuário!
+                        if (objetivoMeta <= 0 ) {
+                            System.out.println("erro: configure uma meta primeiro");
+                        } else {
+                            System.out.println("valor para guardar: R$ ");
+                            valorGuardar = scanner.nextDouble();
+                            scanner.nextLine();
 
+                            if (valorGuardar <= 0) {
+                                System.out.println("Erro! o valor deve ser maior que zero");
+                            } else if (valorGuardar > saldo) {
+                                System.out.println("Erro! valor insuficiente");
+                            } else {
+                                saldo -= valorGuardar;
+                                guardadoMeta += valorGuardar;
+                                System.out.println("R$ " + valorGuardar + " guardados na meta ");
+                                
+                                if (guardadoMeta >= objetivoMeta) {
+                                    System.out.println("você atingiu o objetivo da meta!");
+                                }
+                            }
+                        } 
                     }
                     break;
 
-                case 5: // Arrume 5: Calcule quanto falta para a meta e a porcentagem concluída:
-
-                    break;
-                case 6:                    
-                    double restante = 0;  // Arrume: Substitua o 0 pelo cálculo: objetivoMeta menos guardadoMeta
+                case 5: 
+                    double restante = objetivoMeta - guardadoMeta;
                     if (restante < 0) {
                         restante = 0;
                     }
 
-                    double progresso = 0;
+                    String status = "Em andamento";
                     if (objetivoMeta > 0) {
-                        //Arrume: Substitua a linha abaixo pelo cálculo de porcentagem: (guardadoMeta / objetivoMeta) * 100
-                        progresso = 0;
+                        status = "Concluída";
                     }
 
-                    String status = "Em andamento";
+
+                    double progresso = 0;
+                    if (objetivoMeta > 0) {
+                        progresso = (guardadoMeta / objetivoMeta) * 100;
+                    }
+
+                    System.out.println("====================================");
+                    System.out.println("           RESUMO FINANCERO       ");
+                    System.out.println("====================================");
+                    System.out.println("Receita Total: R$ " + totalReceitas);
+                    System.out.println("------------------------------------");
+                    System.out.println("DESPESAS PAGAS:");
+                    if (historicoDespesas.equals("")) {
+                        System.out.println("- Nenhuma despesa paga");
+                    } else {
+                        System.out.println(historicoDespesas);
+                    }
+
+                    System.out.println("Total de Despesas: " + totalDespesas);
+                    System.out.println("-----------------------------------------");
+                    System.out.println("META FINANCEIRA: " + nomeMeta);
+                    System.out.println("- Valor Restante: R$ " + restante);
+                    System.out.println("Progresso: " + progresso + "%");
+                    System.out.println("- Valor Objetivo : R$ \" + objetivoMeta");
+                    System.out.println("Valor Guardado : R$ \" + guardadoMeta");
+                    System.out.println("- Status: " + status);
+                    System.out.println("----------------------------------------");
+                    System.out.println("SALDO DISPONÍVEL EM CONTA: R$ " + saldo);
+                    System.out.println("========================================");
+                    break;
+
+                case 6:                    
+                    restante = objetivoMeta - guardadoMeta;
+                    if (restante < 0) {
+                        restante = 0;
+                    }
+
+                    progresso = 0;
+                    if (objetivoMeta > 0) {
+                        progresso = (guardadoMeta / objetivoMeta) * 100;
+                    }
+
+                    status = "Em andamento";
                     if (objetivoMeta > 0 && guardadoMeta >= objetivoMeta) {
                         status = "Concluída!";
                     }
@@ -135,11 +197,6 @@ public class ControleFinanceiro {
                     System.out.println("------------------------------------------");
                     System.out.println("SALDO DISPONÍVEL EM CONTA: R$ " + saldo);
                     System.out.println("==========================================");
-
-                    if (opcao == 6) {
-                        System.out.println("Sistema encerrado.");
-                    }
-                    break;
 
                 default:
                     System.out.println("Opção inválida! Digite um número de 1 a 6.");
